@@ -1,0 +1,23 @@
+body {
+  font-family: -apple-system, system-ui, sans-serif;
+  margin: 0;
+  padding: 12px 14px;
+  min-width: 220px;
+  background: #0e0e10;
+  color: #efeff1;
+}
+h1 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+#status {
+  font-size: 13px;
+  margin: 0 0 8px;
+  color: #bf94ff;
+}
+.hint {
+  font-size: 11px;
+  color: #adadb8;
+  margin: 0;
+  line-height: 1.4;
+}

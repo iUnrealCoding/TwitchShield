@@ -1,0 +1,6 @@
+/* Lightweight general cosmetic helpers */
+iframe[src*="doubleclick.net"],
+iframe[src*="googlesyndication.com"],
+iframe[src*="amazon-adsystem.com"] {
+  display: none !important;
+}

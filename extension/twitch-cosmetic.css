@@ -1,0 +1,12 @@
+/* TwitchShield — safe cosmetic rules for Twitch */
+[data-a-target="video-ad-label"],
+[data-a-target="video-ad-countdown"],
+[data-a-target="player-overlay-ad"],
+.tw-ad-banner,
+div[data-test-selector="ad-banner"] {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+}

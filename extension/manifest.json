@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "TwitchShield",
+  "version": "1.0.0",
+  "description": "Ad and tracker blocking for Safari with Twitch-focused protection.",
+  "permissions": [
+    "storage",
+    "declarativeNetRequest",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ads_trackers",
+        "enabled": true,
+        "path": "rules/dnr-ads.json"
+      },
+      {
+        "id": "twitch_network",
+        "enabled": true,
+        "path": "rules/dnr-twitch.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.twitch.tv/*", "*://twitch.tv/*"],
+      "js": ["content-twitch.js"],
+      "css": ["twitch-cosmetic.css"],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content-general.js"],
+      "css": ["general-cosmetic.css"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "TwitchShield"
+  },
+  "background": {
+    "scripts": ["background.js"],
+    "type": "module"
+  }
+}
