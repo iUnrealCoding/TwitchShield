@@ -19,7 +19,8 @@ Record:
 - [ ] Launch the app once before opening Safari settings.
 - [ ] Enable the wBlock content-blocker extensions and wBlock Scripts extension.
 - [ ] Grant Twitch website access to the relevant extensions.
-- [ ] Confirm TwitchAdSolutions (vaft) is enabled in the Userscripts settings.
+- [ ] Confirm exactly one TwitchAdSolutions (vaft) entry is present and enabled in the Userscripts settings.
+- [ ] If upgrading an existing wBlock install, confirm the old ryanbr VAFT entry was migrated rather than left as a second active script.
 - [ ] Confirm AdGuard Extra and other Twitch-specific interception scripts are disabled.
 - [ ] Force-quit Safari, relaunch it, and open Twitch.
 
