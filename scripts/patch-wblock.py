@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
-"""Apply TwitchShield's narrowly scoped defaults patch to a wBlock checkout."""
+"""Pin TwitchShield to the maintained Helli24 VAFT userscript in wBlock."""
 from pathlib import Path
 import sys
 
 UPSTREAM_FILE = Path("wBlockCoreService/BuiltInUserScripts.swift")
 VAFT_OLD = '''name: "TwitchAdSolutions (vaft)",
             url: "https://raw.githubusercontent.com/ryanbr/TwitchAdSolutions/master/vaft/vaft.user.js",
-            isEnabledByDefault: false,'''
-VAFT_NEW = VAFT_OLD.replace("isEnabledByDefault: false,", "isEnabledByDefault: true,")
+            isEnabledByDefault: false,
+            description: "Blocks Twitch ads with the vaft script from TwitchAdSolutions.",
+            author: "ryanbr (Fanboy)",
+            homepage: "https://github.com/ryanbr/TwitchAdSolutions",'''
+VAFT_NEW = '''name: "TwitchAdSolutions (vaft)",
+            url: "https://raw.githubusercontent.com/Helli24/TwitchAdSolutions/f14051c5c9a65e972f7ee978b926f3452cfc9a58/vaft/vaft.user.js",
+            isEnabledByDefault: true,
+            description: "Blocks Twitch ads using maintained VAFT v68.24.0 (Helli24 fork).",
+            author: "Helli24 and TwitchAdSolutions contributors",
+            homepage: "https://github.com/Helli24/TwitchAdSolutions",'''
 ADGUARD_EXTRA = '''name: "AdGuard Extra",
             url: adGuardExtraURL,
             isEnabledByDefault: false,'''
@@ -21,7 +29,7 @@ def patch(root: Path) -> None:
     if contents.count(VAFT_NEW) == 1:
         if contents.count(ADGUARD_EXTRA) != 1:
             raise SystemExit("Unexpected AdGuard Extra catalog entry; refusing to build")
-        print("VAFT default is already enabled; AdGuard Extra remains disabled.")
+        print("Pinned VAFT v68.24.0 is enabled; AdGuard Extra remains disabled.")
         return
     if contents.count(VAFT_OLD) != 1:
         raise SystemExit("Expected exactly one upstream VAFT entry; refusing an unsafe patch")
@@ -31,7 +39,7 @@ def patch(root: Path) -> None:
     if contents.count(VAFT_NEW) != 1 or contents.count(ADGUARD_EXTRA) != 1:
         raise SystemExit("Post-patch validation failed")
     source.write_text(contents, encoding="utf-8")
-    print("Enabled TwitchAdSolutions (vaft) by default for new installs.")
+    print("Pinned maintained TwitchAdSolutions VAFT v68.24.0 and enabled it by default.")
 
 
 if __name__ == "__main__":
