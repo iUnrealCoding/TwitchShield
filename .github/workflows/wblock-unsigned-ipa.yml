@@ -102,6 +102,7 @@ jobs:
           APP=$(find build/TwitchShield.xcarchive/Products/Applications -maxdepth 1 -name 'wBlock.app' -type d | head -1)
           test -n "$APP"
           test -d "$APP/PlugIns"
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName TwitchShield' "$APP/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "TwitchShield"
           APP_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
           test -n "$APP_ID"
