@@ -1,6 +1,8 @@
 name: TwitchShield wBlock unsigned IPA
 
 on:
+  push:
+    branches: [integration/wblock-rust-engine]
   workflow_dispatch:
 
 permissions:
@@ -32,7 +34,7 @@ jobs:
           rustc --version || true
 
       - name: Test Twitch defaults patch
-        run: python3 -m unittest tests/test_wblock_patch.py
+        run: python3 tests/test_wblock_patch.py
 
       - name: Build wBlock Rust engine for iOS
         working-directory: upstream
