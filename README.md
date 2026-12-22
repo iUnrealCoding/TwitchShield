@@ -8,7 +8,7 @@ The **TwitchShield wBlock unsigned IPA** workflow builds the open-source [wBlock
 
 - Uses the upstream Rust `wblock-engine`, based on uBlock Origin filter syntax and compatible with AdGuard and ABP lists.
 - Uses Safari's native content blockers and Declarative Net Request rules, plus wBlock's cosmetic filters, scriptlets, and userscript runtime.
-- Enables TwitchAdSolutions VAFT by default for new installs.
+- Enables TwitchAdSolutions VAFT by default and migrates existing wBlock VAFT records without leaving two competing player scripts.
 - Leaves AdGuard Extra disabled. Do not run both Twitch interception scripts at once.
 - Renames the main app display label to TwitchShield while retaining upstream bundle identifiers and extension identifiers.
 
@@ -36,7 +36,7 @@ After installing the wBlock-based build:
 2. In iOS **Settings → Apps → Safari → Extensions**, enable the main blocker, wBlock Scripts, and the content-blocker extensions.
 3. Grant Twitch website access. Grant all-websites access only if you also want general Safari filtering.
 4. Open Twitch in Safari and reload it.
-5. Check that **TwitchAdSolutions (vaft)** is enabled in Userscripts. New installs from this build have it enabled by default.
+5. Check that exactly one **TwitchAdSolutions (vaft)** entry is enabled in Userscripts. Existing built-in VAFT records are migrated to the maintained source during startup.
 
 Twitch changes its ad delivery frequently. VAFT can temporarily stop working after a Twitch-side change until its maintainers update it. Safari's native rules alone cannot remove every server-side or stream-integrated ad. Playback compatibility is important too, so no honest build can promise zero ads under every Twitch experiment.
 
