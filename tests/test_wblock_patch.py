@@ -22,6 +22,8 @@ class WBlockPatchTests(unittest.TestCase):
             self.assertIn("iUnrealCoding/TwitchShield/44619f8571a9cddddd3c8c2be079c51587b9737f/third_party/TwitchAdSolutions/vaft.user.js", result)
             self.assertIn(module.ADGUARD_EXTRA, result)
             self.assertNotIn(module.VAFT_OLD, result)
+            self.assertIn("isEnabledByDefault: true", result)
+            self.assertIn("44619f8571a9cddddd3c8c2be079c51587b9737f", module.VAFT_NEW)
 
     def test_patch_is_idempotent(self):
         with tempfile.TemporaryDirectory() as temp:
