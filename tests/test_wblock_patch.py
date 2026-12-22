@@ -10,37 +10,50 @@ spec.loader.exec_module(module)
 
 
 class WBlockPatchTests(unittest.TestCase):
-    def test_pins_maintained_vaft_and_leaves_adguard_extra_disabled(self):
+    def make_checkout(self, root: Path):
+        builtins = root / module.BUILT_INS_FILE
+        manager = root / module.MANAGER_FILE
+        builtins.parent.mkdir(parents=True, exist_ok=True)
+        manager.parent.mkdir(parents=True, exist_ok=True)
+        builtins.write_text(module.VAFT_OLD + "\n" + module.ADGUARD_EXTRA, encoding="utf-8")
+        manager.write_text(
+            module.MANAGER_INSERT_ANCHOR + "\n" + module.MANAGER_CALLS_OLD,
+            encoding="utf-8"
+        )
+        return builtins, manager
+
+    def test_pins_vaft_and_adds_safe_legacy_migration(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            source = root / "wBlockCoreService" / "BuiltInUserScripts.swift"
-            source.parent.mkdir(parents=True)
-            source.write_text(module.VAFT_OLD + "\n" + module.ADGUARD_EXTRA, encoding="utf-8")
+            builtins, manager = self.make_checkout(root)
             module.patch(root)
-            result = source.read_text(encoding="utf-8")
-            self.assertIn(module.VAFT_NEW, result)
-            self.assertIn("iUnrealCoding/TwitchShield/44619f8571a9cddddd3c8c2be079c51587b9737f/third_party/TwitchAdSolutions/vaft.user.js", result)
-            self.assertIn(module.ADGUARD_EXTRA, result)
-            self.assertNotIn(module.VAFT_OLD, result)
-            self.assertIn("isEnabledByDefault: true", result)
-            self.assertIn("44619f8571a9cddddd3c8c2be079c51587b9737f", module.VAFT_NEW)
+            catalog = builtins.read_text(encoding="utf-8")
+            manager_source = manager.read_text(encoding="utf-8")
+            self.assertIn(module.VAFT_NEW, catalog)
+            self.assertIn(module.ADGUARD_EXTRA, catalog)
+            self.assertNotIn(module.VAFT_OLD, catalog)
+            self.assertIn(module.MIGRATION_METHOD, manager_source)
+            self.assertIn(module.MANAGER_CALLS_NEW, manager_source)
+            self.assertIn("migrated.isEnabled = true", manager_source)
+            self.assertIn(module.LEGACY_VAFT_URL, manager_source)
+            self.assertIn(module.VAFT_SOURCE_URL, manager_source)
 
     def test_patch_is_idempotent(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            source = root / "wBlockCoreService" / "BuiltInUserScripts.swift"
-            source.parent.mkdir(parents=True)
-            source.write_text(module.VAFT_NEW + "\n" + module.ADGUARD_EXTRA, encoding="utf-8")
-            before = source.read_text(encoding="utf-8")
+            builtins, manager = self.make_checkout(root)
             module.patch(root)
-            self.assertEqual(source.read_text(encoding="utf-8"), before)
+            before_catalog = builtins.read_text(encoding="utf-8")
+            before_manager = manager.read_text(encoding="utf-8")
+            module.patch(root)
+            self.assertEqual(builtins.read_text(encoding="utf-8"), before_catalog)
+            self.assertEqual(manager.read_text(encoding="utf-8"), before_manager)
 
     def test_refuses_unexpected_upstream_layout(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            source = root / "wBlockCoreService" / "BuiltInUserScripts.swift"
-            source.parent.mkdir(parents=True)
-            source.write_text("changed upstream source", encoding="utf-8")
+            builtins, manager = self.make_checkout(root)
+            manager.write_text("changed upstream manager", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 module.patch(root)
 
