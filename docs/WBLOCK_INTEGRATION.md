@@ -22,7 +22,7 @@ Run **Actions → TwitchShield wBlock unsigned IPA → Run workflow**. The workf
 6. Validates the IPA ZIP and embedded extensions.
 7. Publishes an unsigned prerelease with corresponding source and checksums.
 
-The release asset is `TwitchShield-wBlock-unsigned.ipa`. It must be signed with AltStore, SideStore, or another compatible signer before installation.
+The release asset is `TwitchShield-wBlock-unsigned.ipa`. It must be signed with AltStore, SideStore, or another compatible signer before installation. CI also downloads the immutable VAFT source, verifies its SHA-256, and includes the exact script and its license in the corresponding-source archive. GitHub Actions are pinned to immutable commit SHAs. Pull-request and integration-branch builds upload artifacts only; prereleases are published only from `main`.
 
 ## First-run setup
 
@@ -37,7 +37,7 @@ The release asset is `TwitchShield-wBlock-unsigned.ipa`. It must be signed with 
 - Twitch sometimes changes ad delivery and VAFT can temporarily break until its maintainers update it.
 - When Twitch serves ads across every available backup stream, VAFT may have no clean stream to switch to. It can hide/remove ad segments, but playback may pause until a clean source returns.
 - Safari's static content blocker cannot remove every server-side or stream-integrated ad by itself.
-- GitHub CI can compile and structurally validate the IPA, but cannot prove real ad removal on a physical iPhone.
+- GitHub CI can compile and structurally validate the IPA, but cannot prove real ad removal on a physical iPhone. Complete [the device validation checklist](DEVICE_VALIDATION.md) before describing any release as production-validated.
 - This workflow distributes a GPL-3.0 derivative. Keep upstream license notices intact and use the corresponding source bundle published with each release.
 
 ## Upstream
