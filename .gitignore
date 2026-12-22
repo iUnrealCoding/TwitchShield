@@ -1,0 +1,8 @@
+node_modules/
+build/
+ios/TwitchShield.xcodeproj/
+ios/*.xcworkspace/
+*.ipa
+*.xcarchive
+.DS_Store
+DerivedData/
