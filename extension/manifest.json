@@ -1,42 +1,53 @@
 {
   "manifest_version": 3,
   "name": "TwitchShield",
-  "version": "1.0.0",
-  "description": "Ad and tracker blocking for Safari with Twitch-focused protection.",
+  "version": "1.1.0",
+  "description": "Production Safari ad and tracker blocker with Twitch-focused protection.",
   "permissions": [
     "storage",
     "declarativeNetRequest",
-    "declarativeNetRequestWithHostAccess"
+    "declarativeNetRequestWithHostAccess",
+    "declarativeNetRequestFeedback"
   ],
   "host_permissions": ["<all_urls>"],
   "declarative_net_request": {
     "rule_resources": [
       {
-        "id": "ads_trackers",
+        "id": "easylist_network",
         "enabled": true,
-        "path": "rules/dnr-ads.json"
+        "path": "rules/dnr-easylist.json"
+      },
+      {
+        "id": "easyprivacy",
+        "enabled": true,
+        "path": "rules/dnr-easyprivacy.json"
       },
       {
         "id": "twitch_network",
         "enabled": true,
         "path": "rules/dnr-twitch.json"
+      },
+      {
+        "id": "annoyances",
+        "enabled": true,
+        "path": "rules/dnr-annoyances.json"
       }
     ]
   },
   "content_scripts": [
     {
-      "matches": ["*://*.twitch.tv/*", "*://twitch.tv/*"],
-      "js": ["content-twitch.js"],
-      "css": ["twitch-cosmetic.css"],
+      "matches": ["*://*.twitch.tv/*", "*://twitch.tv/*", "*://*.twitch.com/*"],
+      "js": ["lib/storage.js", "lib/dom-util.js", "content-twitch.js"],
+      "css": ["css/twitch-cosmetic.css"],
       "run_at": "document_start",
       "all_frames": true
     },
     {
       "matches": ["<all_urls>"],
-      "js": ["content-general.js"],
-      "css": ["general-cosmetic.css"],
+      "js": ["lib/storage.js", "lib/dom-util.js", "content-general.js"],
+      "css": ["css/general-cosmetic.css"],
       "run_at": "document_start",
-      "all_frames": false
+      "all_frames": true
     }
   ],
   "action": {
@@ -45,6 +56,15 @@
   },
   "background": {
     "scripts": ["background.js"],
-    "type": "module"
-  }
+    "persistent": false
+  },
+  "options_ui": {
+    "page": "options.html"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["lib/*", "css/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
 }
