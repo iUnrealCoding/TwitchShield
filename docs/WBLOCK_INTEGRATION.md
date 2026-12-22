@@ -4,7 +4,7 @@
 
 The production candidate is built from the upstream [wBlock](https://github.com/0xCUB3/wBlock) Safari blocker, not from the original tiny hand-written TwitchShield ruleset. It includes the upstream Rust `wblock-engine`, uBlock Origin filter syntax, AdGuard/ABP compatibility, Safari content blockers, DNR, scriptlets, cosmetic filtering, and the userscript runtime.
 
-The build is pinned to wBlock 4.0.2 commit `14d740b362013fa68ad263e0e295ab9a7e9d3862`. CI applies one narrow patch to `wBlockCoreService/BuiltInUserScripts.swift`: TwitchAdSolutions VAFT is enabled by default for new installs. AdGuard Extra remains disabled. **Do not enable VAFT and AdGuard Extra together**; they are competing Twitch interception strategies.
+The build is pinned to pinned wBlock source commit `14d740b362013fa68ad263e0e295ab9a7e9d3862`. CI applies one narrow patch to `wBlockCoreService/BuiltInUserScripts.swift`: TwitchAdSolutions VAFT is enabled by default for new installs. AdGuard Extra remains disabled. **Do not enable VAFT and AdGuard Extra together**; they are competing Twitch interception strategies.
 
 The archive's main app display name is changed to TwitchShield. The upstream wBlock bundle identifiers and extension identifiers are intentionally preserved so app groups, Safari extension registration, and shared storage continue to match upstream expectations.
 
