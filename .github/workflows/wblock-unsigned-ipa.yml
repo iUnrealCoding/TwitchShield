@@ -47,6 +47,7 @@ jobs:
         env:
           WBE_SLICES: ios
           WBE_TOOLCHAIN: stable
+          CARGO_BUILD_JOBS: 2
         run: bash Packages/wblock-engine/scripts/build-xcframework.sh
 
       - name: Enable TwitchAdSolutions VAFT for new installs
@@ -104,6 +105,12 @@ jobs:
           tar -czf build/TwitchShield-corresponding-source.tar.gz -C build/source .
           ls -lh build/TwitchShield-corresponding-source.tar.gz
 
+      - name: Generate release checksums
+        run: |
+          cd build
+          shasum -a 256 TwitchShield-wBlock-unsigned.ipa TwitchShield-corresponding-source.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+
       - name: Upload unsigned IPA and corresponding source
         uses: actions/upload-artifact@v4
         with:
@@ -111,6 +118,7 @@ jobs:
           path: |
             build/TwitchShield-wBlock-unsigned.ipa
             build/TwitchShield-corresponding-source.tar.gz
+            build/SHA256SUMS
           if-no-files-found: error
           retention-days: 30
 
@@ -141,6 +149,7 @@ jobs:
           files: |
             build/TwitchShield-wBlock-unsigned.ipa
             build/TwitchShield-corresponding-source.tar.gz
+            build/SHA256SUMS
           prerelease: true
           make_latest: false
         env:
