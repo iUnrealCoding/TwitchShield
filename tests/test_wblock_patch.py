@@ -19,7 +19,7 @@ class WBlockPatchTests(unittest.TestCase):
             module.patch(root)
             result = source.read_text(encoding="utf-8")
             self.assertIn(module.VAFT_NEW, result)
-            self.assertIn("Helli24/TwitchAdSolutions/f14051c5c9a65e972f7ee978b926f3452cfc9a58", result)
+            self.assertIn("iUnrealCoding/TwitchShield/44619f8571a9cddddd3c8c2be079c51587b9737f/third_party/TwitchAdSolutions/vaft.user.js", result)
             self.assertIn(module.ADGUARD_EXTRA, result)
             self.assertNotIn(module.VAFT_OLD, result)
 
