@@ -12,7 +12,7 @@ The **TwitchShield wBlock unsigned IPA** workflow builds the open-source [wBlock
 - Leaves AdGuard Extra disabled. Do not run both Twitch interception scripts at once.
 - Renames the main app display label to TwitchShield while retaining upstream bundle identifiers and extension identifiers.
 
-See [the integration notes](docs/WBLOCK_INTEGRATION.md) for the exact upstream commit, patch, GPL source provenance, build process, and setup instructions.
+See [the integration notes](docs/WBLOCK_INTEGRATION.md) for the exact upstream commit, patch, GPL source provenance, build process, and setup instructions. See the [physical-device validation checklist](docs/DEVICE_VALIDATION.md) before treating a build as release-validated, and [SECURITY.md](SECURITY.md) for supply-chain and vulnerability-reporting notes.
 
 ### Build and publish
 
