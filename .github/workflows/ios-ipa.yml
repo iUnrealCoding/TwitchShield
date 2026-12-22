@@ -1,0 +1,109 @@
+name: TwitchShield unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: twitchshield-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install JS dependencies (none required beyond Node)
+        run: npm install --no-audit --no-fund || true
+
+      - name: Run tests and verify source
+        run: npm test && npm run verify
+
+      - name: Bundle Safari Web Extension resources
+        run: npm run build
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: |
+          cd ios
+          xcodegen generate
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Archive unsigned iOS app + extensions
+        run: |
+          mkdir -p build
+          xcodebuild \
+            -project ios/TwitchShield.xcodeproj \
+            -scheme TwitchShield \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/TwitchShield.xcarchive" \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned IPA
+        run: |
+          APP=$(find build/TwitchShield.xcarchive/Products/Applications -maxdepth 1 -name 'TwitchShield.app' -type d | head -1)
+          test -n "$APP"
+          rm -rf Payload TwitchShield-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry TwitchShield-unsigned.ipa Payload
+          ls -lh TwitchShield-unsigned.ipa
+
+      - name: Sanity-check the IPA
+        run: python3 scripts/check_ipa.py TwitchShield-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TwitchShield-unsigned-ipa
+          path: TwitchShield-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish IPA as a GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-beta.${{ github.run_number }}
+          name: TwitchShield unsigned IPA v1.0.0-beta.${{ github.run_number }}
+          body: |
+            **Unsigned** TwitchShield iOS app + Safari Web Extension + Content Blocker.
+
+            ### Install
+            1. Download `TwitchShield-unsigned.ipa`
+            2. Sign with AltStore or SideStore
+            3. Settings → Apps → Safari → Extensions → enable **TwitchShield** and **TwitchShield Blocker**
+            4. Grant website access
+
+            ### Layers
+            - Safari Content Blocker (network + cosmetic JSON rules)
+            - Declarative Net Request (ads/trackers + Twitch-oriented rules)
+            - Twitch content script (SPA cosmetic cleanup)
+            - Allow rules for essential Twitch playback endpoints
+
+            ### Honesty
+            - Not a full desktop uBlock Origin clone
+            - Does not guarantee 100% Twitch ad removal
+            - No physical iPhone device test in CI
+            - IPA is **unsigned** — not directly installable without signing
+          files: TwitchShield-unsigned.ipa
+          make_latest: true
+          prerelease: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
