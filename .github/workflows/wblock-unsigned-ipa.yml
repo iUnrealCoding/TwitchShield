@@ -130,7 +130,7 @@ jobs:
           mkdir -p build/source/third-party/TwitchAdSolutions
           cp build/third-party/TwitchAdSolutions/vaft.user.js build/source/third-party/TwitchAdSolutions/
           cp build/third-party/TwitchAdSolutions/LICENSE build/source/third-party/TwitchAdSolutions/
-          cp docs/WBLOCK_INTEGRATION.md docs/TWITCH_ADBLOCK_RESEARCH.md README.md build/source/build-materials/docs/
+          cp docs/WBLOCK_INTEGRATION.md docs/TWITCH_ADBLOCK_RESEARCH.md docs/DEVICE_VALIDATION.md README.md SECURITY.md build/source/build-materials/docs/
           cp .github/workflows/wblock-unsigned-ipa.yml build/source/build-materials/workflows/
           tar -czf build/TwitchShield-corresponding-source.tar.gz -C build/source .
           ls -lh build/TwitchShield-corresponding-source.tar.gz
