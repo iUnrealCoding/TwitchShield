@@ -2,50 +2,37 @@
   "manifest_version": 3,
   "name": "TwitchShield",
   "version": "1.1.0",
-  "description": "Production Safari ad and tracker blocker with Twitch-focused protection.",
+  "description": "Safari ad and tracker blocker with Twitch-focused protection.",
   "permissions": [
     "storage",
-    "declarativeNetRequest",
-    "declarativeNetRequestWithHostAccess",
-    "declarativeNetRequestFeedback"
+    "activeTab",
+    "declarativeNetRequest"
   ],
   "host_permissions": ["<all_urls>"],
   "declarative_net_request": {
     "rule_resources": [
       {
-        "id": "easylist_network",
+        "id": "ads_network",
         "enabled": true,
-        "path": "rules/dnr-easylist.json"
-      },
-      {
-        "id": "easyprivacy",
-        "enabled": true,
-        "path": "rules/dnr-easyprivacy.json"
+        "path": "rules/dnr-ads.json"
       },
       {
         "id": "twitch_network",
         "enabled": true,
         "path": "rules/dnr-twitch.json"
-      },
-      {
-        "id": "annoyances",
-        "enabled": true,
-        "path": "rules/dnr-annoyances.json"
       }
     ]
   },
   "content_scripts": [
     {
-      "matches": ["*://*.twitch.tv/*", "*://twitch.tv/*", "*://*.twitch.com/*"],
+      "matches": ["*://*.twitch.tv/*", "*://twitch.tv/*"],
       "js": ["lib/storage.js", "lib/dom-util.js", "content-twitch.js"],
-      "css": ["css/twitch-cosmetic.css"],
       "run_at": "document_start",
       "all_frames": true
     },
     {
       "matches": ["<all_urls>"],
       "js": ["lib/storage.js", "lib/dom-util.js", "content-general.js"],
-      "css": ["css/general-cosmetic.css"],
       "run_at": "document_start",
       "all_frames": true
     }
@@ -57,14 +44,5 @@
   "background": {
     "scripts": ["background.js"],
     "persistent": false
-  },
-  "options_ui": {
-    "page": "options.html"
-  },
-  "web_accessible_resources": [
-    {
-      "resources": ["lib/*", "css/*"],
-      "matches": ["<all_urls>"]
-    }
-  ]
+  }
 }
