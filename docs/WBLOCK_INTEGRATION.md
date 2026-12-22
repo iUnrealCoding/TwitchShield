@@ -16,19 +16,19 @@ Run **Actions → TwitchShield wBlock unsigned IPA → Run workflow**. The workf
 
 1. Checks out this repository and the pinned upstream source.
 2. Builds the Rust engine as an iOS XCFramework.
-3. Runs tests for the guarded VAFT source/default patch.
+3. Runs Python migration/vendor tests and JavaScript extension-resource tests.
 4. Applies the patch and resolves Swift packages.
 5. Archives the iOS app and embedded Safari extensions without signing.
 6. Validates the IPA ZIP and embedded extensions.
 7. Uploads a build artifact for pull requests; publishes an unsigned prerelease with corresponding source and checksums only after a successful build on `main`.
 
-The release asset is `TwitchShield-wBlock-unsigned.ipa`. It must be signed with AltStore, SideStore, or another compatible signer before installation. CI verifies the vendored VAFT version and immutable upstream metadata, downloads the exact commit-pinned TwitchShield raw-file URL and byte-compares it with the vendored file, and includes the script, README, and MIT license in the corresponding-source archive. GitHub Actions are pinned to immutable commit SHAs. Pull-request and integration-branch builds upload artifacts only; prereleases are published only from `main`.
+The release asset is `TwitchShield-wBlock-unsigned.ipa`. It must be signed with AltStore, SideStore, or another compatible signer before installation. CI verifies the vendored VAFT version and immutable upstream metadata, downloads the exact commit-pinned TwitchShield raw-file URL and byte-compares it with the vendored file, and includes the script, README, and MIT license in the corresponding-source archive. GitHub Actions are pinned to immutable commit SHAs. Pull-request builds upload artifacts only; prereleases are published only from `main`.
 
 ## First-run setup
 
 1. Install the signed IPA and launch TwitchShield once.
 2. Open iOS **Settings → Apps → Safari → Extensions**.
-3. Enable the main wBlock extension, the wBlock Scripts extension, and the content-blocker extensions. Grant access to Twitch, or all websites if you want general ad blocking.
+3. Enable **wBlock Scripts** and the content-blocker extensions you want active. For Twitch, enable **wBlock Ads** and grant the Scripts extension access to Twitch. Enable the other content blockers only if you want their additional protections.
 4. Open Twitch in Safari and reload the page.
 5. Confirm exactly one **TwitchAdSolutions (vaft)** entry is enabled in the Userscripts area. The build enables it for new installs and migrates the old built-in VAFT entry on upgrade, preserving its Safari website permission.
 
