@@ -71,6 +71,8 @@ jobs:
           grep -A 3 -F 'name: "AdGuard Extra"' upstream/wBlockCoreService/BuiltInUserScripts.swift | grep -Fq 'isEnabledByDefault: false'
           grep -Fq 'private func migrateLegacyTwitchAdSolutionsIfNeeded() async' upstream/wBlockCoreService/UserScriptManager.swift
           grep -Fq 'await migrateLegacyTwitchAdSolutionsIfNeeded()' upstream/wBlockCoreService/UserScriptManager.swift
+          grep -Fq 'https://github.com/iUnrealCoding/TwitchShield/blob/main/PRIVACY.md' upstream/wBlock/SettingsView.swift
+          grep -Fq 'https://github.com/iUnrealCoding/TwitchShield/blob/main/FAQ.md' upstream/wBlock/SettingsView.swift
 
       - name: Verify the vendored VAFT source and immutable update metadata
         run: |
@@ -158,11 +160,12 @@ jobs:
           git -C upstream archive --format=tar HEAD | tar -xf - -C build/source/upstream
           cp upstream/wBlockCoreService/BuiltInUserScripts.swift build/source/upstream/wBlockCoreService/BuiltInUserScripts.swift
           cp upstream/wBlockCoreService/UserScriptManager.swift build/source/upstream/wBlockCoreService/UserScriptManager.swift
+          cp upstream/wBlock/SettingsView.swift build/source/upstream/wBlock/SettingsView.swift
           cp scripts/patch-wblock.py build/source/build-materials/scripts/
           mkdir -p build/source/third-party/TwitchAdSolutions
           cp build/third-party/TwitchAdSolutions/vaft.user.js build/source/third-party/TwitchAdSolutions/
           cp build/third-party/TwitchAdSolutions/LICENSE build/third-party/TwitchAdSolutions/README.md build/source/third-party/TwitchAdSolutions/
-          cp docs/WBLOCK_INTEGRATION.md docs/TWITCH_ADBLOCK_RESEARCH.md docs/DEVICE_VALIDATION.md docs/SIDELLOADING.md docs/LIMITATIONS.md README.md SECURITY.md build/source/build-materials/docs/
+          cp docs/WBLOCK_INTEGRATION.md docs/TWITCH_ADBLOCK_RESEARCH.md docs/DEVICE_VALIDATION.md docs/SIDELLOADING.md docs/LIMITATIONS.md README.md FAQ.md PRIVACY.md SECURITY.md build/source/build-materials/docs/
           cp .github/workflows/wblock-unsigned-ipa.yml build/source/build-materials/workflows/
           tar -czf build/TwitchShield-corresponding-source.tar.gz -C build/source .
           ls -lh build/TwitchShield-corresponding-source.tar.gz
