@@ -120,7 +120,7 @@ jobs:
           tag_name: twitchshield-wblock-${{ github.run_number }}
           name: TwitchShield pinned wBlock source build ${{ github.run_number }}
           body: |
-            TwitchShield is built from the upstream pinned wBlock source source at commit
+            TwitchShield is built from the upstream pinned wBlock source at commit
             [14d740b](https://github.com/0xCUB3/wBlock/tree/14d740b362013fa68ad263e0e295ab9a7e9d3862),
             with one documented change: TwitchAdSolutions (VAFT) is enabled by default
             for new installs. AdGuard Extra remains disabled to avoid conflicting
