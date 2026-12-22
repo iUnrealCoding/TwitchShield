@@ -63,7 +63,7 @@ jobs:
       - name: Enable pinned TwitchAdSolutions VAFT for new installs
         run: python3 scripts/patch-wblock.py upstream
 
-      - name: Verify the exact patched upstream catalog entry
+      - name: Verify all patched upstream sources
         run: |
           set -euo pipefail
           grep -Fq 'https://raw.githubusercontent.com/iUnrealCoding/TwitchShield/44619f8571a9cddddd3c8c2be079c51587b9737f/third_party/TwitchAdSolutions/vaft.user.js' upstream/wBlockCoreService/BuiltInUserScripts.swift
