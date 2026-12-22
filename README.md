@@ -4,7 +4,7 @@ A Twitch-focused iPhone Safari blocker built around a real Safari filtering stac
 
 ## Production build: wBlock engine
 
-The **TwitchShield wBlock unsigned IPA** workflow builds the open-source [wBlock](https://github.com/0xCUB3/wBlock) Safari blocker from a pinned source revision and applies two guarded Twitch-focused changes:
+The **TwitchShield wBlock unsigned IPA** workflow builds the open-source [wBlock](https://github.com/0xCUB3/wBlock) Safari blocker from a pinned source revision and applies three guarded TwitchShield integration changes:
 
 - Uses the upstream Rust `wblock-engine`, based on uBlock Origin filter syntax and compatible with AdGuard and ABP lists.
 - Uses Safari's native content blockers and Declarative Net Request rules, plus wBlock's cosmetic filters, scriptlets, and userscript runtime.
