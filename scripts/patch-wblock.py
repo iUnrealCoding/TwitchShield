@@ -5,6 +5,7 @@ import sys
 
 BUILT_INS_FILE = Path("wBlockCoreService/BuiltInUserScripts.swift")
 MANAGER_FILE = Path("wBlockCoreService/UserScriptManager.swift")
+SETTINGS_FILE = Path("wBlock/SettingsView.swift")
 LEGACY_VAFT_URL = "https://raw.githubusercontent.com/ryanbr/TwitchAdSolutions/master/vaft/vaft.user.js"
 VAFT_SOURCE_URL = "https://raw.githubusercontent.com/iUnrealCoding/TwitchShield/44619f8571a9cddddd3c8c2be079c51587b9737f/third_party/TwitchAdSolutions/vaft.user.js"
 VAFT_OLD = '''name: "TwitchAdSolutions (vaft)",
@@ -19,6 +20,19 @@ VAFT_NEW = f'''name: "TwitchAdSolutions (vaft)",
             description: "Blocks Twitch ads using maintained VAFT v68.24.0 (Helli24 fork).",
             author: "Helli24 and TwitchAdSolutions contributors",
             homepage: "https://github.com/Helli24/TwitchAdSolutions",'''
+SETTINGS_OLD = '''    static let reportIssueURL = URL(string: "https://github.com/0xCUB3/wBlock/issues/new?template=bug-report.yml")!
+    static let featureRequestURL = URL(string: "https://github.com/0xCUB3/wBlock/issues/new?template=feature-request.yml")!
+    static let sourceCodeURL = URL(string: "https://github.com/0xCUB3/wBlock")!
+    private static let privacyPolicyURL = URL(string: "https://github.com/0xCUB3/wBlock/blob/main/PRIVACY_POLICY.md")!
+    static let faqURL = URL(string: "https://github.com/0xCUB3/wBlock#faq")!
+    static let contactURL = URL(string: "https://discord.gg/5kmuEbwsut")!'''
+SETTINGS_NEW = '''    static let reportIssueURL = URL(string: "https://github.com/iUnrealCoding/TwitchShield/issues/new")!
+    static let featureRequestURL = URL(string: "https://github.com/iUnrealCoding/TwitchShield/issues/new")!
+    static let sourceCodeURL = URL(string: "https://github.com/iUnrealCoding/TwitchShield")!
+    private static let privacyPolicyURL = URL(string: "https://github.com/iUnrealCoding/TwitchShield/blob/main/PRIVACY.md")!
+    static let faqURL = URL(string: "https://github.com/iUnrealCoding/TwitchShield/blob/main/FAQ.md")!
+    static let contactURL = URL(string: "https://github.com/iUnrealCoding/TwitchShield/issues")!'''
+
 ADGUARD_EXTRA = '''name: "AdGuard Extra",
             url: adGuardExtraURL,
             isEnabledByDefault: false,'''
@@ -100,31 +114,37 @@ MIGRATION_METHOD = f'''    /// Replaces the old built-in VAFT entry in place so 
 def patch(root: Path) -> None:
     builtins = root / BUILT_INS_FILE
     manager = root / MANAGER_FILE
-    if not builtins.is_file() or not manager.is_file():
-        raise SystemExit("Not a wBlock checkout: required userscript source files are missing")
+    settings = root / SETTINGS_FILE
+    if not builtins.is_file() or not manager.is_file() or not settings.is_file():
+        raise SystemExit("Not a wBlock checkout: required userscript or settings source files are missing")
 
     catalog = builtins.read_text(encoding="utf-8")
     manager_source = manager.read_text(encoding="utf-8")
+    settings_source = settings.read_text(encoding="utf-8")
 
     catalog_done = catalog.count(VAFT_NEW) == 1 and catalog.count(ADGUARD_EXTRA) == 1
     migration_done = (
         manager_source.count(MIGRATION_METHOD) == 1
         and manager_source.count(MANAGER_CALLS_NEW) == 1
     )
-    if catalog_done and migration_done:
-        print("Pinned VAFT and legacy-script migration are already applied.")
+    settings_done = settings_source.count(SETTINGS_NEW) == 1
+    if catalog_done and migration_done and settings_done:
+        print("Pinned VAFT, legacy-script migration, and TwitchShield support links are already applied.")
         return
 
     if catalog.count(VAFT_OLD) != 1 or catalog.count(ADGUARD_EXTRA) != 1:
         raise SystemExit("Expected exactly one upstream VAFT entry and disabled AdGuard Extra; refusing an unsafe patch")
     if catalog.count(VAFT_NEW) != 0:
         raise SystemExit("Unexpected partial VAFT catalog patch; refusing to build")
+    if settings_source.count(SETTINGS_OLD) != 1 or settings_source.count(SETTINGS_NEW) != 0:
+        raise SystemExit("Expected exact upstream settings links; refusing an unsafe patch")
     if manager_source.count(MANAGER_INSERT_ANCHOR) != 1 or manager_source.count(MANAGER_CALLS_OLD) != 1:
         raise SystemExit("Expected exact upstream userscript-manager migration anchors; refusing an unsafe patch")
     if MIGRATION_METHOD in manager_source or MANAGER_CALLS_NEW in manager_source:
         raise SystemExit("Unexpected partial legacy VAFT migration; refusing to build")
 
     patched_catalog = catalog.replace(VAFT_OLD, VAFT_NEW, 1)
+    patched_settings = settings_source.replace(SETTINGS_OLD, SETTINGS_NEW, 1)
     patched_manager = manager_source.replace(
         MANAGER_INSERT_ANCHOR, MIGRATION_METHOD + MANAGER_INSERT_ANCHOR, 1
     ).replace(MANAGER_CALLS_OLD, MANAGER_CALLS_NEW, 1)
@@ -133,10 +153,13 @@ def patch(root: Path) -> None:
         raise SystemExit("Post-patch VAFT catalog validation failed")
     if patched_manager.count(MIGRATION_METHOD) != 1 or patched_manager.count(MANAGER_CALLS_NEW) != 1:
         raise SystemExit("Post-patch legacy VAFT migration validation failed")
+    if patched_settings.count(SETTINGS_NEW) != 1:
+        raise SystemExit("Post-patch TwitchShield support-link validation failed")
 
     builtins.write_text(patched_catalog, encoding="utf-8")
     manager.write_text(patched_manager, encoding="utf-8")
-    print("Pinned VAFT v68.24.0, enabled it by default, and migrated legacy VAFT records.")
+    settings.write_text(patched_settings, encoding="utf-8")
+    print("Pinned VAFT, migrated legacy records, and redirected support links to TwitchShield.")
 
 
 if __name__ == "__main__":
