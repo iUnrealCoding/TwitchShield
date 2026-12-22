@@ -4,7 +4,7 @@ A Twitch-focused iPhone Safari blocker built around a real Safari filtering stac
 
 ## Production build: wBlock engine
 
-The **TwitchShield wBlock unsigned IPA** workflow builds the open-source [wBlock](https://github.com/0xCUB3/wBlock) Safari blocker from a pinned source revision and applies one small Twitch-focused configuration change:
+The **TwitchShield wBlock unsigned IPA** workflow builds the open-source [wBlock](https://github.com/0xCUB3/wBlock) Safari blocker from a pinned source revision and applies two guarded Twitch-focused changes:
 
 - Uses the upstream Rust `wblock-engine`, based on uBlock Origin filter syntax and compatible with AdGuard and ABP lists.
 - Uses Safari's native content blockers and Declarative Net Request rules, plus wBlock's cosmetic filters, scriptlets, and userscript runtime.
@@ -33,7 +33,7 @@ This is a focused TwitchShield build of the upstream wBlock app, not a complete 
 After installing the wBlock-based build:
 
 1. Launch TwitchShield once.
-2. In iOS **Settings → Apps → Safari → Extensions**, enable the main blocker, wBlock Scripts, and the content-blocker extensions.
+2. In iOS **Settings → Apps → Safari → Extensions**, enable **wBlock Scripts** and the content-blocker extensions you want active. For Twitch, enable **wBlock Ads** and grant the Scripts extension access to Twitch.
 3. Grant Twitch website access. Grant all-websites access only if you also want general Safari filtering.
 4. Open Twitch in Safari and reload it.
 5. Check that exactly one **TwitchAdSolutions (vaft)** entry is enabled in Userscripts. Existing built-in VAFT records are migrated to the maintained source during startup.
