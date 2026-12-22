@@ -16,8 +16,7 @@
 
   async function start() {
     const settings = await window.TwitchShieldStorage?.get?.();
-    if (!settings || !settings.enabled || !settings.twitchProtection ||
-        !settings.cosmeticFiltering || window.TwitchShieldStorage.isAllowlisted(settings)) return;
+    if (!settings || !settings.enabled || !settings.twitchProtection || !settings.cosmeticFiltering) return;
 
     const hideAds = () => {
       for (const selector of COSMETIC) {
