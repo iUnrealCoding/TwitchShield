@@ -147,7 +147,7 @@ jobs:
           Source commit: $GITHUB_SHA
           Upstream wBlock commit: 14d740b362013fa68ad263e0e295ab9a7e9d3862
           TwitchAdSolutions VAFT commit: f14051c5c9a65e972f7ee978b926f3452cfc9a58
-          TwitchAdSolutions VAFT SHA-256: $(shasum -a 256 third_party/TwitchAdSolutions/vaft.user.js | awk '{print $1}')
+          TwitchAdSolutions VAFT SHA-256: $(shasum -a 256 third-party/TwitchAdSolutions/vaft.user.js | awk '{print $1}')
           Signing: unsigned; user signing required before installation
           Device validation: not performed by GitHub Actions
           EOF
