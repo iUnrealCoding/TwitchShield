@@ -138,7 +138,9 @@ jobs:
             Twitch can change its ad delivery at any time. VAFT may temporarily
             stop working after a Twitch change. This build has not been physically
             tested on an iPhone by GitHub CI.
-          files: |\n            build/TwitchShield-wBlock-unsigned.ipa\n            build/TwitchShield-corresponding-source.tar.gz
+          files: |
+            build/TwitchShield-wBlock-unsigned.ipa
+            build/TwitchShield-corresponding-source.tar.gz
           prerelease: true
           make_latest: false
         env:
