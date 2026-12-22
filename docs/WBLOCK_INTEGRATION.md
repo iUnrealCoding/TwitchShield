@@ -6,7 +6,7 @@ The production candidate is built from the upstream [wBlock](https://github.com/
 
 The build is pinned to pinned wBlock source commit `14d740b362013fa68ad263e0e295ab9a7e9d3862`. CI applies one narrow patch to `wBlockCoreService/BuiltInUserScripts.swift`: TwitchAdSolutions VAFT is enabled by default for new installs. AdGuard Extra remains disabled. **Do not enable VAFT and AdGuard Extra together**; they are competing Twitch interception strategies.
 
-The archive's main app display name is changed to TwitchShield. The upstream wBlock bundle identifiers and extension identifiers are intentionally preserved so app groups, Safari extension registration, and shared storage continue to match upstream expectations.
+The archive's main app display name is changed to TwitchShield. This is not yet a complete visual re-skin: most in-app screens and extension labels retain upstream wBlock branding. The upstream wBlock bundle identifiers and extension identifiers are intentionally preserved so app groups, Safari extension registration, and shared storage continue to match upstream expectations. Consequently, this build replaces an installed wBlock app and cannot be installed alongside it under a separate identity.
 
 ## Build
 
