@@ -92,15 +92,29 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
           ls -lh build/TwitchShield-wBlock-unsigned.ipa
 
-      - name: Upload unsigned IPA artifact
+      - name: Assemble corresponding GPL source bundle
+        run: |
+          set -euo pipefail
+          mkdir -p build/source/upstream build/source/build-materials/scripts build/source/build-materials/docs build/source/build-materials/workflows
+          git -C upstream archive --format=tar HEAD | tar -xf - -C build/source/upstream
+          cp upstream/wBlockCoreService/BuiltInUserScripts.swift build/source/upstream/wBlockCoreService/BuiltInUserScripts.swift
+          cp scripts/patch-wblock.py build/source/build-materials/scripts/
+          cp docs/WBLOCK_INTEGRATION.md README.md build/source/build-materials/docs/
+          cp .github/workflows/wblock-unsigned-ipa.yml build/source/build-materials/workflows/
+          tar -czf build/TwitchShield-corresponding-source.tar.gz -C build/source .
+          ls -lh build/TwitchShield-corresponding-source.tar.gz
+
+      - name: Upload unsigned IPA and corresponding source
         uses: actions/upload-artifact@v4
         with:
-          name: TwitchShield-wBlock-unsigned-IPA
-          path: build/TwitchShield-wBlock-unsigned.ipa
+          name: TwitchShield-wBlock-release-materials
+          path: |
+            build/TwitchShield-wBlock-unsigned.ipa
+            build/TwitchShield-corresponding-source.tar.gz
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish unsigned IPA release
+      - name: Publish unsigned IPA and corresponding source
         uses: softprops/action-gh-release@v2
         with:
           tag_name: twitchshield-wblock-4.0.2-${{ github.run_number }}
@@ -124,7 +138,7 @@ jobs:
             Twitch can change its ad delivery at any time. VAFT may temporarily
             stop working after a Twitch change. This build has not been physically
             tested on an iPhone by GitHub CI.
-          files: build/TwitchShield-wBlock-unsigned.ipa
+          files: |\n            build/TwitchShield-wBlock-unsigned.ipa\n            build/TwitchShield-corresponding-source.tar.gz
           prerelease: true
           make_latest: false
         env:
