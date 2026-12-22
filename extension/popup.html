@@ -8,9 +8,19 @@
 </head>
 <body>
   <main>
-    <h1>TwitchShield</h1>
-    <p id="status">Loading…</p>
-    <p class="hint">Enable the extension and content blocker in iOS Settings → Safari → Extensions.</p>
+    <header>
+      <span class="mark" aria-hidden="true">◈</span>
+      <div><h1>TwitchShield</h1><p id="host">Checking current site…</p></div>
+    </header>
+    <p id="status" role="status">Loading protection status…</p>
+    <section aria-label="Protection settings">
+      <label class="setting"><span><strong>Ad blocking</strong><small>Network ad and tracker rules</small></span><input id="enabled" type="checkbox" /></label>
+      <label class="setting"><span><strong>Twitch protection</strong><small>Twitch-specific request rules and cleanup</small></span><input id="twitch" type="checkbox" /></label>
+      <label class="setting"><span><strong>Cosmetic filtering</strong><small>Hide common ad and promo elements</small></span><input id="cosmetic" type="checkbox" /></label>
+    </section>
+    <button id="allowlist" type="button" disabled>Exclude this website</button>
+    <p class="hint">Safari may need the page reloaded after changing protection. Stream-integrated Twitch ads cannot always be removed.</p>
+    <p class="footer">Version <span id="version">—</span></p>
   </main>
   <script src="popup.js"></script>
 </body>
