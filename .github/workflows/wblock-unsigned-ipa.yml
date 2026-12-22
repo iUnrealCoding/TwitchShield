@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: twitchshield-wblock-ipa-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   test-patch:
@@ -22,6 +22,12 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Test VAFT integration and release inputs
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Set up Node.js for extension tests
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Test prototype extension resources and source layout
+        run: npm test && npm run verify
 
   build:
     needs: test-patch
@@ -56,6 +62,13 @@ jobs:
 
       - name: Enable pinned TwitchAdSolutions VAFT for new installs
         run: python3 scripts/patch-wblock.py upstream
+
+      - name: Verify the exact patched upstream catalog entry
+        run: |
+          set -euo pipefail
+          grep -Fq 'https://raw.githubusercontent.com/iUnrealCoding/TwitchShield/44619f8571a9cddddd3c8c2be079c51587b9737f/third_party/TwitchAdSolutions/vaft.user.js' upstream/wBlockCoreService/BuiltInUserScripts.swift
+          grep -A 6 -F 'name: "TwitchAdSolutions (vaft)"' upstream/wBlockCoreService/BuiltInUserScripts.swift | grep -Fq 'isEnabledByDefault: true'
+          grep -A 3 -F 'name: "AdGuard Extra"' upstream/wBlockCoreService/BuiltInUserScripts.swift | grep -Fq 'isEnabledByDefault: false'
 
       - name: Verify the vendored VAFT source and immutable update metadata
         run: |
