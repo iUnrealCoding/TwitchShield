@@ -62,7 +62,7 @@ jobs:
           set -euo pipefail
           mkdir -p build/third-party/TwitchAdSolutions
           cp third_party/TwitchAdSolutions/vaft.user.js build/third-party/TwitchAdSolutions/
-          cp third_party/TwitchAdSolutions/LICENSE build/third-party/TwitchAdSolutions/
+          cp third_party/TwitchAdSolutions/LICENSE third_party/TwitchAdSolutions/README.md build/third-party/TwitchAdSolutions/
           grep -q '^// @version      68.24.0$' build/third-party/TwitchAdSolutions/vaft.user.js
           grep -q 'Helli24/TwitchAdSolutions/f14051c5c9a65e972f7ee978b926f3452cfc9a58/vaft/vaft.user.js' build/third-party/TwitchAdSolutions/vaft.user.js
           if grep -E '^// @(updateURL|downloadURL).*master/' build/third-party/TwitchAdSolutions/vaft.user.js; then
