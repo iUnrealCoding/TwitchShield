@@ -69,6 +69,8 @@ jobs:
           grep -Fq 'https://raw.githubusercontent.com/iUnrealCoding/TwitchShield/44619f8571a9cddddd3c8c2be079c51587b9737f/third_party/TwitchAdSolutions/vaft.user.js' upstream/wBlockCoreService/BuiltInUserScripts.swift
           grep -A 6 -F 'name: "TwitchAdSolutions (vaft)"' upstream/wBlockCoreService/BuiltInUserScripts.swift | grep -Fq 'isEnabledByDefault: true'
           grep -A 3 -F 'name: "AdGuard Extra"' upstream/wBlockCoreService/BuiltInUserScripts.swift | grep -Fq 'isEnabledByDefault: false'
+          grep -Fq 'private func migrateLegacyTwitchAdSolutionsIfNeeded() async' upstream/wBlockCoreService/UserScriptManager.swift
+          grep -Fq 'await migrateLegacyTwitchAdSolutionsIfNeeded()' upstream/wBlockCoreService/UserScriptManager.swift
 
       - name: Verify the vendored VAFT source and immutable update metadata
         run: |
@@ -155,6 +157,7 @@ jobs:
           mkdir -p build/source/upstream build/source/build-materials/scripts build/source/build-materials/docs build/source/build-materials/workflows
           git -C upstream archive --format=tar HEAD | tar -xf - -C build/source/upstream
           cp upstream/wBlockCoreService/BuiltInUserScripts.swift build/source/upstream/wBlockCoreService/BuiltInUserScripts.swift
+          cp upstream/wBlockCoreService/UserScriptManager.swift build/source/upstream/wBlockCoreService/UserScriptManager.swift
           cp scripts/patch-wblock.py build/source/build-materials/scripts/
           mkdir -p build/source/third-party/TwitchAdSolutions
           cp build/third-party/TwitchAdSolutions/vaft.user.js build/source/third-party/TwitchAdSolutions/
@@ -176,6 +179,7 @@ jobs:
           Upstream wBlock commit: 14d740b362013fa68ad263e0e295ab9a7e9d3862
           Rust toolchain: 1.98
           TwitchAdSolutions VAFT commit: f14051c5c9a65e972f7ee978b926f3452cfc9a58
+          Legacy VAFT migration: enabled; preserves script ID and Safari site access on upgrade
           TwitchAdSolutions VAFT SHA-256: $(shasum -a 256 third-party/TwitchAdSolutions/vaft.user.js | awk '{print $1}')
           Signing: unsigned; user signing required before installation
           Device validation: not performed by GitHub Actions
