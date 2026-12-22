@@ -6,8 +6,7 @@
 
   async function start() {
     const settings = await window.TwitchShieldStorage?.get?.();
-    if (!settings || !settings.enabled || !settings.cosmeticFiltering ||
-        window.TwitchShieldStorage.isAllowlisted(settings)) return;
+    if (!settings || !settings.enabled || !settings.cosmeticFiltering) return;
 
     const selectors = [
       "[id*='google_ads']",
