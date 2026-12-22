@@ -11,7 +11,7 @@ VAFT_OLD = '''name: "TwitchAdSolutions (vaft)",
             author: "ryanbr (Fanboy)",
             homepage: "https://github.com/ryanbr/TwitchAdSolutions",'''
 VAFT_NEW = '''name: "TwitchAdSolutions (vaft)",
-            url: "https://raw.githubusercontent.com/Helli24/TwitchAdSolutions/f14051c5c9a65e972f7ee978b926f3452cfc9a58/vaft/vaft.user.js",
+            url: "https://raw.githubusercontent.com/iUnrealCoding/TwitchShield/44619f8571a9cddddd3c8c2be079c51587b9737f/third_party/TwitchAdSolutions/vaft.user.js",
             isEnabledByDefault: true,
             description: "Blocks Twitch ads using maintained VAFT v68.24.0 (Helli24 fork).",
             author: "Helli24 and TwitchAdSolutions contributors",
