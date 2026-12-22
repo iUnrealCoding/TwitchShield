@@ -2,7 +2,7 @@ name: TwitchShield wBlock unsigned IPA
 
 on:
   push:
-    branches: [integration/wblock-rust-engine]
+    branches: [main, integration/wblock-rust-engine]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +13,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout TwitchShield source
+        uses: actions/checkout@v4
+      - name: Test the guarded VAFT-only patch
+        run: python3 tests/test_wblock_patch.py
+
   build:
+    needs: test-patch
     runs-on: macos-26
     timeout-minutes: 120
     steps:
@@ -32,9 +41,6 @@ jobs:
           test "$(git -C upstream rev-parse HEAD)" = "14d740b362013fa68ad263e0e295ab9a7e9d3862"
           xcodebuild -version
           rustc --version || true
-
-      - name: Test Twitch defaults patch
-        run: python3 tests/test_wblock_patch.py
 
       - name: Build wBlock Rust engine for iOS
         working-directory: upstream
