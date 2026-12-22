@@ -22,7 +22,8 @@ class WBlockPatchTests(unittest.TestCase):
             module.MANAGER_INSERT_ANCHOR + "\n" + module.MANAGER_CALLS_OLD,
             encoding="utf-8"
         )
-        return builtins, manager
+        settings.write_text(module.SETTINGS_OLD, encoding="utf-8")
+        return builtins, manager, settings
 
     def test_pins_vaft_and_adds_safe_legacy_migration(self):
         with tempfile.TemporaryDirectory() as temp:
