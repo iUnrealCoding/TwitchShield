@@ -26,7 +26,7 @@ The IPA is unsigned by design. CI can compile and structurally validate it, but 
 
 ## Original prototype
 
-The original hand-written Safari Web Extension and SwiftUI shell remain in the repository as a lightweight prototype. Its workflow is now explicitly marked as a prototype release and is **not** the production ad-blocking build. It does not contain the full uBlock-compatible Rust engine or Twitch stream-interception userscript stack.
+This is a focused TwitchShield build of the upstream wBlock app, not a complete visual re-skin: the main app display label is TwitchShield, while most in-app screens and extension labels retain upstream wBlock branding. The upstream bundle identifiers are intentionally preserved, so this build replaces an installed wBlock app rather than coexisting beside it. The original hand-written Safari Web Extension and SwiftUI shell remain in the repository as a lightweight prototype. Its workflow is now explicitly marked as a prototype release and is **not** the production ad-blocking build. It does not contain the full uBlock-compatible Rust engine or Twitch stream-interception userscript stack.
 
 ## Twitch setup
 
