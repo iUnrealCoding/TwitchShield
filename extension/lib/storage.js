@@ -1,44 +1,15 @@
-/* Shared settings helper for content scripts */
+/* Shared settings helper for content scripts. */
 window.TwitchShieldStorage = {
   async get() {
     try {
-      const keys = [
-        "enabled",
-        "twitchProtection",
-        "cosmeticFiltering",
-        "blockTrackers",
-        "blockAnnoyances",
-        "allowlist"
-      ];
-      const s = await browser.storage.local.get(keys);
+      const s = await browser.storage.local.get(["enabled", "twitchProtection", "cosmeticFiltering"]);
       return {
         enabled: s.enabled !== false,
         twitchProtection: s.twitchProtection !== false,
-        cosmeticFiltering: s.cosmeticFiltering !== false,
-        blockTrackers: s.blockTrackers !== false,
-        blockAnnoyances: s.blockAnnoyances !== false,
-        allowlist: Array.isArray(s.allowlist) ? s.allowlist : []
+        cosmeticFiltering: s.cosmeticFiltering !== false
       };
     } catch {
-      return {
-        enabled: true,
-        twitchProtection: true,
-        cosmeticFiltering: true,
-        blockTrackers: true,
-        blockAnnoyances: true,
-        allowlist: []
-      };
+      return { enabled: true, twitchProtection: true, cosmeticFiltering: true };
     }
-  },
-  host() {
-    try {
-      return location.hostname.replace(/^www\./, "");
-    } catch {
-      return "";
-    }
-  },
-  isAllowlisted(settings) {
-    const h = this.host();
-    return !!(settings.allowlist && settings.allowlist.includes(h));
   }
 };
