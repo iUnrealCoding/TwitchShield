@@ -1,37 +1,34 @@
 (() => {
   "use strict";
-  // Lightweight general cosmetic helpers; heavy lifting is content blocker + DNR.
-  const MARK = "data-twitchshield";
-  if (document.documentElement?.hasAttribute(MARK + "-general")) return;
-  document.documentElement?.setAttribute(MARK + "-general", "1");
+  const MARK = "data-twitchshield-general";
+  if (document.documentElement?.hasAttribute(MARK)) return;
+  document.documentElement?.setAttribute(MARK, "1");
 
-  const HIDE_SELECTORS = [
-    "[id*='google_ads']",
-    "[class*='ad-container']",
-    "[class*='ad_container']",
-    "iframe[src*='doubleclick']",
-    "iframe[src*='googlesyndication']"
-  ];
+  async function start() {
+    const settings = await window.TwitchShieldStorage?.get?.();
+    if (!settings || !settings.enabled || !settings.cosmeticFiltering ||
+        window.TwitchShieldStorage.isAllowlisted(settings)) return;
 
-  function applyCosmetic() {
-    for (const sel of HIDE_SELECTORS) {
-      try {
-        document.querySelectorAll(sel).forEach((el) => {
-          el.style.setProperty("display", "none", "important");
-          el.setAttribute(MARK + "-hidden", "1");
-        });
-      } catch (_) {}
+    const selectors = [
+      "[id*='google_ads']",
+      "[class*='ad-container']",
+      "[class*='ad_container']",
+      "iframe[src*='doubleclick']",
+      "iframe[src*='googlesyndication']"
+    ];
+    const apply = () => {
+      for (const selector of selectors) {
+        try {
+          document.querySelectorAll(selector).forEach((element) => window.TwitchShieldDOM.hide(element));
+        } catch (_) {}
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", apply, { once: true });
+    } else {
+      apply();
     }
+    window.TwitchShieldDOM.observe(apply);
   }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyCosmetic, { once: true });
-  } else {
-    applyCosmetic();
-  }
-
-  const mo = new MutationObserver(() => applyCosmetic());
-  if (document.documentElement) {
-    mo.observe(document.documentElement, { childList: true, subtree: true });
-  }
+  start().catch(() => {});
 })();
