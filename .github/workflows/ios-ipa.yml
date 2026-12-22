@@ -1,4 +1,4 @@
-name: TwitchShield unsigned IPA
+name: TwitchShield prototype unsigned IPA
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: twitchshield-ios-${{ github.ref }}
+  group: twitchshield-prototype-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -72,38 +72,24 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TwitchShield-unsigned-ipa
+          name: TwitchShield-prototype-unsigned-ipa
           path: TwitchShield-unsigned.ipa
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish IPA as a GitHub Release
+      - name: Publish prototype IPA as a GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-beta.${{ github.run_number }}
-          name: TwitchShield unsigned IPA v1.0.0-beta.${{ github.run_number }}
+          tag_name: prototype-v1.0.0-beta.${{ github.run_number }}
+          name: TwitchShield prototype unsigned IPA v1.0.0-beta.${{ github.run_number }}
           body: |
-            **Unsigned** TwitchShield iOS app + Safari Web Extension + Content Blocker.
+            **Prototype only.** This is the original hand-written Safari extension build.
+            It is not the wBlock/Rust-engine production candidate. It does not guarantee
+            Twitch ad removal and has not been physically tested on an iPhone.
 
-            ### Install
-            1. Download `TwitchShield-unsigned.ipa`
-            2. Sign with AltStore or SideStore
-            3. Settings → Apps → Safari → Extensions → enable **TwitchShield** and **TwitchShield Blocker**
-            4. Grant website access
-
-            ### Layers
-            - Safari Content Blocker (network + cosmetic JSON rules)
-            - Declarative Net Request (ads/trackers + Twitch-oriented rules)
-            - Twitch content script (SPA cosmetic cleanup)
-            - Allow rules for essential Twitch playback endpoints
-
-            ### Honesty
-            - Not a full desktop uBlock Origin clone
-            - Does not guarantee 100% Twitch ad removal
-            - No physical iPhone device test in CI
-            - IPA is **unsigned** — not directly installable without signing
+            IPA is unsigned and must be signed with AltStore or SideStore before install.
           files: TwitchShield-unsigned.ipa
-          make_latest: true
+          make_latest: false
           prerelease: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

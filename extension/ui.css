@@ -1,23 +1,19 @@
-body {
-  font-family: -apple-system, system-ui, sans-serif;
-  margin: 0;
-  padding: 12px 14px;
-  min-width: 220px;
-  background: #0e0e10;
-  color: #efeff1;
-}
-h1 {
-  font-size: 16px;
-  margin: 0 0 8px;
-}
-#status {
-  font-size: 13px;
-  margin: 0 0 8px;
-  color: #bf94ff;
-}
-.hint {
-  font-size: 11px;
-  color: #adadb8;
-  margin: 0;
-  line-height: 1.4;
-}
+:root { color-scheme: dark; font-family: -apple-system, system-ui, sans-serif; }
+body { margin: 0; min-width: 290px; background: #101014; color: #f5f5f7; }
+main { padding: 16px; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #6f35b5; font-size: 25px; }
+h1 { margin: 0; font-size: 17px; }
+#host { margin: 3px 0 0; color: #aaa7b4; font-size: 11px; overflow-wrap: anywhere; }
+#status { padding: 10px 12px; border-radius: 10px; background: #211b2b; color: #d7b8ff; font-size: 13px; }
+section { margin: 12px 0; border: 1px solid #34313a; border-radius: 12px; overflow: hidden; }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-bottom: 1px solid #34313a; }
+.setting:last-child { border-bottom: 0; }
+.setting strong, .setting small { display: block; }
+.setting strong { font-size: 13px; }
+.setting small { margin-top: 3px; color: #aaa7b4; font-size: 11px; }
+input { accent-color: #a970e8; width: 18px; height: 18px; }
+button { width: 100%; padding: 11px; border: 0; border-radius: 10px; background: #6f35b5; color: white; font-weight: 600; }
+button:disabled { opacity: .45; }
+.hint, .footer { color: #aaa7b4; font-size: 11px; line-height: 1.45; }
+.footer { text-align: right; }

@@ -1,74 +1,45 @@
 # TwitchShield
 
-Safari ad and tracker blocker for iPhone, focused on Twitch while remaining useful as a general content blocker.
+A Twitch-focused iPhone Safari blocker built around a real Safari filtering stack rather than a pile of hand-written domain rules.
 
-**Unsigned IPA only.** Sign with AltStore / SideStore before installing. This project does not embed certificates or claim App Store distribution.
+## Production build: wBlock engine
 
-## What is implemented
+The **TwitchShield wBlock unsigned IPA** workflow builds the open-source [wBlock](https://github.com/0xCUB3/wBlock) Safari blocker from a pinned source revision and applies three guarded TwitchShield integration changes:
 
-- Native SwiftUI host app (setup, status, Twitch controls, limitations)
-- Safari Web Extension (Manifest V3)
-- Declarative Net Request rules for common ad/tracker hosts
-- Safari Content Blocker extension with compiled JSON rules
-- Twitch-oriented content script (cosmetic cleanup + SPA-aware hooks)
-- Bundled filter fragments (EasyList-style network rules + Twitch domains)
-- GitHub Actions macOS pipeline that archives an **unsigned** IPA and publishes it as a Release artifact
-- IPA structural validation (app + extension + resources)
+- Uses the upstream Rust `wblock-engine`, based on uBlock Origin filter syntax and compatible with AdGuard and ABP lists.
+- Uses Safari's native content blockers and Declarative Net Request rules, plus wBlock's cosmetic filters, scriptlets, and userscript runtime.
+- Enables TwitchAdSolutions VAFT by default and migrates existing wBlock VAFT records without leaving two competing player scripts.
+- Leaves AdGuard Extra disabled. Do not run both Twitch interception scripts at once.
+- Renames the main app display label to TwitchShield while retaining upstream bundle identifiers and extension identifiers.
 
-## What is NOT claimed
+See [the integration notes](docs/WBLOCK_INTEGRATION.md) for the exact upstream commit, patch, GPL source provenance, and build process. Follow the [sideloading guide](docs/SIDELLOADING.md) to install the unsigned IPA and the [physical-device validation checklist](docs/DEVICE_VALIDATION.md) to test it. Read the [FAQ](FAQ.md), [privacy policy](PRIVACY.md), and [SECURITY.md](SECURITY.md) for setup, privacy, and supply-chain details.
 
-- Not a full desktop uBlock Origin clone (Safari APIs are more limited)
-- Not a full Rust `wblock-engine` port in this first build
-- Does not guarantee 100% Twitch ad removal (Twitch changes delivery; some ads are stream-integrated)
-- No physical iPhone device test has been performed by CI
-- Blocked-request counters from Safari content blockers are not available to the app (Apple privacy model)
+### Build and publish
 
-For the strongest existing open-source Safari blocker with a Rust engine and built-in VAFT userscript support, see [wBlock](https://github.com/0xCUB3/wBlock) (GPL-3.0, App Store available).
+1. Open the repository's **Actions** tab.
+2. Select **TwitchShield wBlock unsigned IPA**.
+3. Choose **Run workflow**.
+4. When it succeeds, download the IPA from the workflow artifact or its GitHub prerelease.
+5. Sign it with AltStore, SideStore, or another compatible signer before installing.
 
-## Requirements
+The IPA is unsigned by design. CI can compile and structurally validate it, but cannot prove real Twitch ad removal on a physical iPhone.
 
-- iOS 17.0+
-- Safari on iPhone
-- AltStore or SideStore (or similar) to sign the unsigned IPA
+## Original prototype
 
-## Install (unsigned IPA)
+This is a focused TwitchShield build of the upstream wBlock app, not a complete visual re-skin: the main app display label is TwitchShield, while most in-app screens and extension labels retain upstream wBlock branding. The upstream bundle identifiers are intentionally preserved, so this build replaces an installed wBlock app rather than coexisting beside it. The original hand-written Safari Web Extension and SwiftUI shell remain in the repository as a lightweight prototype. Its workflow is now explicitly marked as a prototype release and is **not** the production ad-blocking build. It does not contain the full uBlock-compatible Rust engine or Twitch stream-interception userscript stack.
 
-1. Download `TwitchShield-unsigned.ipa` from [Releases](https://github.com/iUnrealCoding/TwitchShield/releases/latest).
-2. Sign and install with AltStore / SideStore.
-3. Open **Settings → Apps → Safari → Extensions**.
-4. Enable **TwitchShield** and the **TwitchShield Blocker** content blocker.
-5. Grant website access (All Websites recommended for general blocking; at least twitch.tv for Twitch focus).
-6. Open the TwitchShield app once for setup notes.
+## Twitch setup
 
-## Twitch notes
+After installing the wBlock-based build:
 
-Twitch in-stream ads are hard on Safari. This build combines:
+1. Launch TwitchShield once.
+2. In iOS **Settings → Apps → Safari → Extensions**, enable **wBlock Scripts** and the content-blocker extensions you want active. For Twitch, enable **wBlock Ads** and grant the Scripts extension access to Twitch.
+3. Grant Twitch website access. Grant all-websites access only if you also want general Safari filtering.
+4. Open Twitch in Safari and reload it.
+5. Check that exactly one **TwitchAdSolutions (vaft)** entry is enabled in Userscripts. Existing built-in VAFT records are migrated to the maintained source during startup.
 
-1. Network rules against known ad/tracker endpoints where Safari allows blocking
-2. Cosmetic hiding of common ad containers
-3. Content-script hooks for SPA navigation on twitch.tv
+Twitch changes its ad delivery frequently. VAFT can temporarily stop working after a Twitch-side change until its maintainers update it. Safari's native rules alone cannot remove every server-side or stream-integrated ad. Playback compatibility is important too, so no honest build can promise zero ads under every Twitch experiment.
 
-Playback (live, VOD, clips, chat, PiP, quality) is prioritized over aggressive rules that break the player. If Twitch changes its player or serves ads inside the media stream, residual ads can still appear.
+## Licensing
 
-## Build locally (macOS + Xcode)
-
-```bash
-npm install
-npm test
-npm run build
-cd ios && xcodegen generate
-xcodebuild -project ios/TwitchShield.xcodeproj -scheme TwitchShield \
-  -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath build/TwitchShield.xcarchive archive \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
-# Then package Payload → zip as IPA (see CI workflow)
-```
-
-## CI
-
-Push to `main` or run the **TwitchShield unsigned IPA** workflow. Artifacts and a GitHub Release with the unsigned IPA are produced when the job succeeds.
-
-## License
-
-MIT for original TwitchShield code in this repository.
-Third-party filter fragments retain their upstream licenses (EasyList / related — see `licenses/`).
+Original TwitchShield prototype files retain their existing MIT notices. The wBlock-based production IPA is a GPL-3.0 derivative of the pinned upstream wBlock source. The upstream source, license, this repository's patch, and the build workflow are documented in [docs/WBLOCK_INTEGRATION.md](docs/WBLOCK_INTEGRATION.md). Preserve upstream notices when redistributing it.

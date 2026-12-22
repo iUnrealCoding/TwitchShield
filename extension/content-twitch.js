@@ -4,10 +4,6 @@
   if (document.documentElement?.hasAttribute(MARK)) return;
   document.documentElement?.setAttribute(MARK, "1");
 
-  console.log("[TwitchShield] Twitch content script active");
-
-  // Cosmetic: common Twitch ad / promo shells (safe selectors only).
-  // Avoid hiding player controls, chat, or navigation.
   const COSMETIC = [
     ".video-player__overlay [data-a-target='video-ad-label']",
     "[data-a-target='video-ad-countdown']",
@@ -18,44 +14,30 @@
     "[data-a-target='player-overlay-ad']"
   ];
 
-  function hideAds() {
-    for (const sel of COSMETIC) {
-      try {
-        document.querySelectorAll(sel).forEach((el) => {
-          el.style.setProperty("display", "none", "important");
-          el.setAttribute("data-ts-hidden", "1");
-        });
-      } catch (_) {}
-    }
-  }
+  async function start() {
+    const settings = await window.TwitchShieldStorage?.get?.();
+    if (!settings || !settings.enabled || !settings.twitchProtection || !settings.cosmeticFiltering) return;
 
-  function onReady(fn) {
+    const hideAds = () => {
+      for (const selector of COSMETIC) {
+        try {
+          document.querySelectorAll(selector).forEach((element) => {
+            window.TwitchShieldDOM.hide(element);
+          });
+        } catch (_) {}
+      }
+    };
+
+    const run = () => {
+      hideAds();
+      window.TwitchShieldDOM.observe(hideAds);
+    };
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", fn, { once: true });
+      document.addEventListener("DOMContentLoaded", run, { once: true });
     } else {
-      fn();
+      run();
     }
   }
 
-  onReady(() => {
-    hideAds();
-    // SPA navigation support: re-run on significant DOM changes
-    let scheduled = false;
-    const mo = new MutationObserver(() => {
-      if (scheduled) return;
-      scheduled = true;
-      requestAnimationFrame(() => {
-        scheduled = false;
-        hideAds();
-      });
-    });
-    if (document.body) {
-      mo.observe(document.body, { childList: true, subtree: true });
-    }
-  });
-
-  // Note: Full VAFT-style HLS playlist rewriting requires deep player injection
-  // and is fragile on Safari. Network + cosmetic layers are the stable baseline.
-  // Users who need stream-swap scripts should evaluate maintained userscripts
-  // (TwitchAdSolutions) inside a capable userscript host where permitted.
+  start().catch(() => {});
 })();
