@@ -100,7 +100,7 @@ jobs:
           git -C upstream archive --format=tar HEAD | tar -xf - -C build/source/upstream
           cp upstream/wBlockCoreService/BuiltInUserScripts.swift build/source/upstream/wBlockCoreService/BuiltInUserScripts.swift
           cp scripts/patch-wblock.py build/source/build-materials/scripts/
-          cp docs/WBLOCK_INTEGRATION.md README.md build/source/build-materials/docs/
+          cp docs/WBLOCK_INTEGRATION.md docs/TWITCH_ADBLOCK_RESEARCH.md README.md build/source/build-materials/docs/
           cp .github/workflows/wblock-unsigned-ipa.yml build/source/build-materials/workflows/
           tar -czf build/TwitchShield-corresponding-source.tar.gz -C build/source .
           ls -lh build/TwitchShield-corresponding-source.tar.gz
@@ -130,9 +130,11 @@ jobs:
           body: |
             TwitchShield is built from the upstream pinned wBlock source at commit
             [14d740b](https://github.com/0xCUB3/wBlock/tree/14d740b362013fa68ad263e0e295ab9a7e9d3862),
-            with one documented change: TwitchAdSolutions (VAFT) is enabled by default
-            for new installs. AdGuard Extra remains disabled to avoid conflicting
-            Twitch interception strategies. The app display name is TwitchShield.
+            with one documented integration patch: maintained TwitchAdSolutions VAFT v68.24.0
+            from Helli24 commit f14051c5c9a65e972f7ee978b926f3452cfc9a58 replaces the
+            older VAFT source and is enabled by default for new installs. AdGuard Extra
+            remains disabled to avoid conflicting Twitch interception strategies.
+            The app display name is TwitchShield.
 
             **License:** GPL-3.0. Corresponding upstream source and build scripts:
             https://github.com/0xCUB3/wBlock/tree/14d740b362013fa68ad263e0e295ab9a7e9d3862
@@ -141,7 +143,9 @@ jobs:
             **Install:** this IPA is unsigned. Import it into AltStore/SideStore (or
             another compatible signer), install it, then enable the Safari extensions
             in iOS Settings → Apps → Safari → Extensions. Grant Twitch website access.
-            The VAFT userscript is pre-enabled on first launch; reload Twitch after setup.
+            Helli24 VAFT v68.24.0 is pre-enabled for new installs; reload Twitch after setup.
+            This is best-effort: if Twitch marks every backup stream with ads, playback
+            can pause until a clean source returns. See the included research document.
 
             Twitch can change its ad delivery at any time. VAFT may temporarily
             stop working after a Twitch change. This build has not been physically
