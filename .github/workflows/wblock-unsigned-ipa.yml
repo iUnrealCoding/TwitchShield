@@ -1,15 +1,17 @@
 name: TwitchShield wBlock unsigned IPA
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main, integration/wblock-rust-engine]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: twitchshield-wblock-ipa
+  group: twitchshield-wblock-ipa-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -17,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout TwitchShield source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Test the guarded VAFT-only patch
         run: python3 tests/test_wblock_patch.py
 
@@ -27,20 +29,22 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Checkout TwitchShield build scripts
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Checkout pinned wBlock source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: 0xCUB3/wBlock
           ref: 14d740b362013fa68ad263e0e295ab9a7e9d3862
           path: upstream
 
-      - name: Verify upstream source pin
+      - name: Verify upstream source pin and toolchain
         run: |
+          set -euo pipefail
           test "$(git -C upstream rev-parse HEAD)" = "14d740b362013fa68ad263e0e295ab9a7e9d3862"
           xcodebuild -version
           rustc --version || true
+          python3 --version
 
       - name: Build wBlock Rust engine for iOS
         working-directory: upstream
@@ -50,7 +54,7 @@ jobs:
           CARGO_BUILD_JOBS: 2
         run: bash Packages/wblock-engine/scripts/build-xcframework.sh
 
-      - name: Enable TwitchAdSolutions VAFT for new installs
+      - name: Enable pinned TwitchAdSolutions VAFT for new installs
         run: python3 scripts/patch-wblock.py upstream
 
       - name: Resolve Xcode packages
@@ -61,6 +65,7 @@ jobs:
 
       - name: Archive unsigned iOS app and Safari extensions
         run: |
+          set -euo pipefail
           mkdir -p build
           xcodebuild \
             -project upstream/wBlock.xcodeproj \
@@ -73,15 +78,23 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
 
-      - name: Package and validate unsigned IPA
+      - name: Package and deeply validate unsigned IPA
         run: |
           set -euo pipefail
           APP=$(find build/TwitchShield.xcarchive/Products/Applications -maxdepth 1 -name 'wBlock.app' -type d | head -1)
           test -n "$APP"
           test -d "$APP/PlugIns"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist")" = "TwitchShield"
+          APP_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
+          test -n "$APP_ID"
           EXTENSIONS=$(find "$APP/PlugIns" -maxdepth 1 -name '*.appex' -type d | wc -l | tr -d ' ')
           test "$EXTENSIONS" -ge 2
-          /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName TwitchShield' "$APP/Info.plist"
+          while IFS= read -r EXT; do
+            test -f "$EXT/Info.plist"
+            EXT_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$EXT/Info.plist")
+            test -n "$EXT_ID"
+            echo "Validated Safari extension: $EXT_ID"
+          done < <(find "$APP/PlugIns" -maxdepth 1 -name '*.appex' -type d -print)
           mkdir -p build/ipa/Payload
           cp -R "$APP" build/ipa/Payload/
           (
@@ -89,8 +102,9 @@ jobs:
             zip -qry "$GITHUB_WORKSPACE/build/TwitchShield-wBlock-unsigned.ipa" Payload
           )
           unzip -t build/TwitchShield-wBlock-unsigned.ipa
+          unzip -l build/TwitchShield-wBlock-unsigned.ipa | grep -q 'Payload/wBlock.app/PlugIns/'
+          echo "App bundle: $APP_ID"
           echo "Embedded Safari extensions: $EXTENSIONS"
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist"
           ls -lh build/TwitchShield-wBlock-unsigned.ipa
 
       - name: Assemble corresponding GPL source bundle
@@ -105,55 +119,66 @@ jobs:
           tar -czf build/TwitchShield-corresponding-source.tar.gz -C build/source .
           ls -lh build/TwitchShield-corresponding-source.tar.gz
 
-      - name: Generate release checksums
+      - name: Generate release checksums and build manifest
         run: |
+          set -euo pipefail
           cd build
           shasum -a 256 TwitchShield-wBlock-unsigned.ipa TwitchShield-corresponding-source.tar.gz > SHA256SUMS
+          cat > BUILD-MANIFEST.txt <<EOF
+          TwitchShield unsigned iOS build
+          Source repository: https://github.com/iUnrealCoding/TwitchShield
+          Source commit: $GITHUB_SHA
+          Upstream wBlock commit: 14d740b362013fa68ad263e0e295ab9a7e9d3862
+          TwitchAdSolutions VAFT commit: f14051c5c9a65e972f7ee978b926f3452cfc9a58
+          Signing: unsigned; user signing required before installation
+          Device validation: not performed by GitHub Actions
+          EOF
           cat SHA256SUMS
+          cat BUILD-MANIFEST.txt
 
       - name: Upload unsigned IPA and corresponding source
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.2
         with:
-          name: TwitchShield-wBlock-release-materials
+          name: TwitchShield-wBlock-build-${{ github.run_number }}
           path: |
             build/TwitchShield-wBlock-unsigned.ipa
             build/TwitchShield-corresponding-source.tar.gz
             build/SHA256SUMS
+            build/BUILD-MANIFEST.txt
           if-no-files-found: error
           retention-days: 30
 
+  release:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: TwitchShield-wBlock-build-${{ github.run_number }}
+          path: release-assets
+
       - name: Publish unsigned IPA and corresponding source
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@da05d552573ad5aba039eaac05058a918a7bf631 # v2.2.1
         with:
           tag_name: twitchshield-wblock-${{ github.run_number }}
           name: TwitchShield pinned wBlock source build ${{ github.run_number }}
           body: |
-            TwitchShield is built from the upstream pinned wBlock source at commit
-            [14d740b](https://github.com/0xCUB3/wBlock/tree/14d740b362013fa68ad263e0e295ab9a7e9d3862),
-            with one documented integration patch: maintained TwitchAdSolutions VAFT v68.24.0
-            from Helli24 commit f14051c5c9a65e972f7ee978b926f3452cfc9a58 replaces the
-            older VAFT source and is enabled by default for new installs. AdGuard Extra
-            remains disabled to avoid conflicting Twitch interception strategies.
-            The app display name is TwitchShield.
+            Built from pinned upstream wBlock source with the documented TwitchAdSolutions VAFT integration.
 
-            **License:** GPL-3.0. Corresponding upstream source and build scripts:
-            https://github.com/0xCUB3/wBlock/tree/14d740b362013fa68ad263e0e295ab9a7e9d3862
-            TwitchShield's exact source patch and build workflow are in this repository.
+            **Install:** this IPA is unsigned. Sign it with AltStore, SideStore, or another compatible signer before installation. Then enable the Safari extensions in iOS Settings → Apps → Safari → Extensions and grant Twitch website access.
 
-            **Install:** this IPA is unsigned. Import it into AltStore/SideStore (or
-            another compatible signer), install it, then enable the Safari extensions
-            in iOS Settings → Apps → Safari → Extensions. Grant Twitch website access.
-            Helli24 VAFT v68.24.0 is pre-enabled for new installs; reload Twitch after setup.
-            This is best-effort: if Twitch marks every backup stream with ads, playback
-            can pause until a clean source returns. See the included research document.
+            **Validation:** CI validates compilation, embedded extension structure, source provenance, and checksums. It does not certify Twitch ad removal or playback on a physical iPhone. Twitch can change ad delivery at any time.
 
-            Twitch can change its ad delivery at any time. VAFT may temporarily
-            stop working after a Twitch change. This build has not been physically
-            tested on an iPhone by GitHub CI.
+            **License:** GPL-3.0. The corresponding source archive and build manifest are attached.
           files: |
-            build/TwitchShield-wBlock-unsigned.ipa
-            build/TwitchShield-corresponding-source.tar.gz
-            build/SHA256SUMS
+            release-assets/TwitchShield-wBlock-unsigned.ipa
+            release-assets/TwitchShield-corresponding-source.tar.gz
+            release-assets/SHA256SUMS
+            release-assets/BUILD-MANIFEST.txt
           prerelease: true
           make_latest: false
         env:
